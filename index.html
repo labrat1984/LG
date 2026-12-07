@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnGerman - Learn German</title>
+<style>
+  :root {
+    --foreground: #1a1a2e;
+    --muted-foreground: #555;
+    --accent: #4a90d9;
+    --border: #ddd;
+    --card: #f8f9fa;
+    --bg: #ffffff;
+    --success: #28a745;
+    --error: #dc3545;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--foreground);
+    background: var(--bg);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted-foreground);
+    font-size: 0.85em;
+    margin-bottom: 20px;
+  }
+
+  /* Mode Selector */
+  .mode-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .mode-btn {
+    padding: 10px 20px;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    color: var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .mode-btn:hover {
+    opacity: 0.8;
+  }
+
+  /* Panels */
+  .panel {
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  /* Listen Mode */
+  .listen-status {
+    padding: 15px;
+    background: var(--card);
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 0.9em;
+  }
+
+  .listen-status.listening {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+  }
+
+  .listen-status.error {
+    background: #f8d7da;
+    border: 1px solid var(--error);
+  }
+
+  .listen-btn {
+    padding: 15px 30px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1em;
+    cursor: pointer;
+    margin-bottom: 15px;
+    transition: all 0.2s;
+  }
+
+  .listen-btn:hover {
+    opacity: 0.9;
+  }
+
+  .listen-btn.recording {
+    background: var(--error);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .translation-result {
+    padding: 20px;
+    background: var(--card);
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    margin-bottom: 15px;
+  }
+
+  .translation-result .english {
+    color: var(--muted-foreground);
+    font-size: 0.9em;
+    margin-bottom: 5px;
+  }
+
+  .translation-result .german {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .translation-result .phonetic {
+    font-size: 0.85em;
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+
+  .speak-btn {
+    padding: 8px 16px;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85em;
+  }
+
+  .speak-btn:hover {
+    opacity: 0.85;
+  }
+
+  /* History */
+  .history {
+    margin-top: 20px;
+  }
+
+  .history h3 {
+    font-size: 1em;
+    margin-bottom: 10px;
+    color: var(--muted-foreground);
+  }
+
+  .history-item {
+    padding: 12px;
+    background: var(--card);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .history-item .en {
+    color: var(--muted-foreground);
+    font-size: 0.85em;
+  }
+
+  .history-item .de {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Vocabulary Module */
+  .vocab-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+
+  .vocab-controls input, .vocab-controls select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9em;
+  }
+
+  .vocab-controls input {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .add-btn {
+    padding: 8px 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9em;
+  }
+
+  .word-list {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .word-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--card);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 0.9em;
+  }
+
+  .word-item .gender {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+
+  .gender-der { background: #d4edfc; color: #0c5460; }
+  .gender-die { background: #d4edfc; color: #0c5460; }
+  .gender-das { background: #d4edfc; color: #0c5460; }
+
+  .word-item .freq {
+    color: var(--muted-foreground);
+    font-size: 0.8em;
+  }
+
+  .word-item .actions {
+    display: flex;
+    gap: 5px;
+  }
+
+  .word-item .actions button {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
+  }
+
+  .word-item .actions button:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* Quiz Module */
+  .quiz-area {
+    padding: 20px;
+    background: var(--card);
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .quiz-question {
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+
+  .quiz-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .quiz-option {
+    padding: 12px 24px;
+    border: 2px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.2s;
+  }
+
+  .quiz-option:hover {
+    border-color: var(--accent);
+  }
+
+  .quiz-option.correct {
+    border-color: var(--success);
+    background: #d4edda;
+  }
+
+  .quiz-option.wrong {
+    border-color: var(--error);
+    background: #f8d7da;
+  }
+
+  .quiz-score {
+    padding: 10px;
+    text-align: center;
+    font-size: 0.9em;
+    color: var(--muted-foreground);
+  }
+
+  .start-quiz-btn {
+    padding: 12px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-bottom: 15px;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .stat-card {
+    padding: 15px;
+    background: var(--card);
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .stat-card .number {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-card .label {
+    font-size: 0.75em;
+    color: var(--muted-foreground);
+    margin-top: 3px;
+  }
+
+  /* Settings */
+  .settings-section {
+    padding: 15px;
+    background: var(--card);
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .settings-section h3 {
+    font-size: 0.95em;
+    margin-bottom: 10px;
+  }
+
+  .settings-section label {
+    display: block;
+    font-size: 0.85em;
+    margin-bottom: 5px;
+    color: var(--muted-foreground);
+  }
+
+  .settings-section select, .settings-section input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.85em;
+    width: 100%;
+    max-width: 200px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    body { padding: 15px; }
+    .mode-btn { padding: 8px 14px; font-size: 0.8em; }
+    .listen-btn { padding: 12px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>LearnGerman</h1>
+<p class="subtitle">Listen. Learn. Speak. Repeat.</p>
+
+<!-- Mode Selector -->
+<div class="mode-selector">
+  <button class="mode-btn active" data-mode="listen">🎧 Listen</button>
+  <button class="mode-btn" data-mode="vocab">📚 Vocabulary</button>
+  <button class="mode-btn" data-mode="quiz">❓ Quiz</button>
+  <button class="mode-btn" data-mode="settings">⚙️ Settings</button>
+</div>
+
+<!-- Listen Panel -->
+<div class="panel active" id="panel-listen">
+  <div class="listen-status" id="listen-status">
+    Click the button and speak in English. I'll translate to German.
+  </div>
+
+  <div style="text-align: center;">
+    <button class="listen-btn" id="listen-btn">🎤 Start Listening</button>
+  </div>
+
+  <div id="translation-container"></div>
+
+  <div class="history" id="history-section" style="display: none;">
+    <h3>Recent Translations</h3>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- Vocabulary Panel -->
+<div class="panel" id="panel-vocab">
+  <div class="stats" id="vocab-stats"></div>
+
+  <div class="vocab-controls">
+    <input type="text" id="new-word" placeholder="English word or phrase...">
+    <select id="new-gender">
+      <option value="">Select gender...</option>
+      <option value="der">der (masculine)</option>
+      <option value="die">die (feminine)</option>
+      <option value="das">das (neuter)</option>
+    </select>
+    <select id="new-subject">
+      <option value="general">General</option>
+      <option value="travel">Travel</option>
+      <option value="work">Work</option>
+      <option value="food">Food</option>
+      <option value="family">Family</option>
+      <option value="custom">Custom...</option>
+    </select>
+    <button class="add-btn" id="add-word-btn">Add Word</button>
+  </div>
+
+  <div class="word-list" id="word-list"></div>
+</div>
+
+<!-- Quiz Panel -->
+<div class="panel" id="panel-quiz">
+  <div class="stats" id="quiz-stats"></div>
+
+  <div id="quiz-area">
+    <button class="start-quiz-btn" id="start-quiz-btn">Start Quiz</button>
+  </div>
+</div>
+
+<!-- Settings Panel -->
+<div class="panel" id="panel-settings">
+  <div class="settings-section">
+    <h3>Translation Source</h3>
+    <label>Translation method:</label>
+    <select id="setting-translation">
+      <option value="google">Google Translate (free)</option>
+      <option value="deepl">DeepL (free tier)</option>
+      <option value="local">Local dictionary (limited, no API)</option>
+    </select>
+  </div>
+
+  <div class="settings-section">
+    <h3>Speech Settings</h3>
+    <label>German voice speed:</label>
+    <input type="range" id="setting-speed" min="0.5" max="1.5" step="0.1" value="0.9">
+    <span id="speed-value">0.9x</span>
+
+    <label style="margin-top: 10px;">
+      <input type="checkbox" id="setting-auto-speak" checked>
+      Auto-speak German translations
+    </label>
+
+    <label style="margin-top: 5px;">
+      <input type="checkbox" id="setting-phonetic" checked>
+      Show phonetic pronunciation
+    </label>
+  </div>
+
+  <div class="settings-section">
+    <h3>Data</h3>
+    <button class="add-btn" id="export-btn" style="margin-bottom: 8px;">Export Data (JSON)</button>
+    <button class="add-btn" id="import-btn">Import Data (JSON)</button>
+    <button class="add-btn" id="clear-data-btn" style="background: var(--error); margin-top: 8px;">Clear All Data</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER - IndexedDB wrapper for vocabulary and history
+// ============================================================
+const DB_NAME = 'LernGermanDB';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains('vocabulary')) {
+        const vocabStore = database.createObjectStore('vocabulary', { keyPath: 'id', autoIncrement: true });
+        vocabStore.createIndex('gender', 'gender', { unique: false });
+        vocabStore.createIndex('subject', 'subject', { unique: false });
+        vocabStore.createIndex('frequency', 'frequency', { unique: false });
+      }
+      if (!database.objectStoreNames.contains('history')) {
+        database.createObjectStore('history', { keyPath: 'id', autoIncrement: true });
+      }
+      if (!database.objectStoreNames.contains('settings')) {
+        database.createObjectStore('settings', { keyPath: 'key' });
+      }
+    };
+    request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    request.onerror = (e) => reject(e);
+  });
+}
+
+function dbAdd(storeName, data) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).add(data);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e);
+  });
+}
+
+function dbGetAll(storeName) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const request = tx.objectStore(storeName).getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = (e) => reject(e);
+  });
+}
+
+function dbClear(storeName) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e);
+  });
+}
+
+// ============================================================
+// LOCAL DICTIONARY (fallback, no API needed)
+// ============================================================
+const localDict = {
+  // Greetings
+  'hello': { de: 'Hallo', gender: '', type: 'greeting' },
+  'goodbye': { de: 'Auf Wiedersehen', gender: '', type: 'greeting' },
+  'good morning': { de: 'Guten Morgen', gender: '', type: 'greeting' },
+  'good night': { de: 'Gute Nacht', gender: '', type: 'greeting' },
+  'please': { de: 'Bitte', gender: '', type: 'greeting' },
+  'thank you': { de: 'Danke', gender: '', type: 'greeting' },
+  'thanks': { de: 'Danke', gender: '', type: 'greeting' },
+  'yes': { de: 'Ja', gender: '', type: 'greeting' },
+  'no': { de: 'Nein', gender: '', type: 'greeting' },
+  'excuse me': { de: 'Entschuldigung', gender: '', type: 'greeting' },
+  'i am sorry': { de: 'Entschuldigen Sie', gender: '', type: 'greeting' },
+
+  // Basic nouns
+  'computer': { de: 'Computer', gender: 'der', type: 'noun' },
+  'table': { de: 'Tisch', gender: 'der', type: 'noun' },
+  'book': { de: 'Buch', gender: 'das', type: 'noun' },
+  'newspaper': { de: 'Zeitung', gender: 'die', type: 'noun' },
+  'dog': { de: 'Hund', gender: 'der', type: 'noun' },
+  'water': { de: 'Wasser', gender: 'das', type: 'noun' },
+  'bread': { de: 'Brot', gender: 'das', type: 'noun' },
+  'coffee': { de: 'Kaffee', gender: 'der', type: 'noun' },
+  'milk': { de: 'Milch', gender: 'die', type: 'noun' },
+  'apple': { de: 'Apfel', gender: 'der', type: 'noun' },
+  'car': { de: 'Auto', gender: 'das', type: 'noun' },
+  'beer': { de: 'Bier', gender: 'das', type: 'noun' },
+  'bag': { de: 'Tasche', gender: 'die', type: 'noun' },
+  'soup': { de: 'Suppe', gender: 'die', type: 'noun' },
+  'pen': { de: 'Stift', gender: 'der', type: 'noun' },
+  'key': { de: 'Schlüssel', gender: 'der', type: 'noun' },
+  'banana': { de: 'Banane', gender: 'die', type: 'noun' },
+  'bridge': { de: 'Brücke', gender: 'die', type: 'noun' },
+  'tree': { de: 'Baum', gender: 'der', type: 'noun' },
+  'magazine': { de: 'Magazin', gender: 'das', type: 'noun' },
+  'doctor': { de: 'Arzt', gender: 'der', type: 'noun' },
+  'brother': { de: 'Bruder', gender: 'der', type: 'noun' },
+  'pizza': { de: 'Pizza', gender: 'die', type: 'noun' },
+  'meat': { de: 'Fleisch', gender: 'das', type: 'noun' },
+  'novel': { de: 'Roman', gender: 'der', type: 'noun' },
+  'paper': { de: 'Papier', gender: 'das', type: 'noun' },
+  'notebook': { de: 'Notizbuch', gender: 'das', type: 'noun' },
+  'email': { de: 'E-Mail', gender: 'die', type: 'noun' },
+  'appointment': { de: 'Termin', gender: 'der', type: 'noun' },
+  'break': { de: 'Pause', gender: 'die', type: 'noun' },
+  'text': { de: 'Text', gender: 'der', type: 'noun' },
+  'task': { de: 'Aufgabe', gender: 'die', type: 'noun' },
+
+  // Verbs
+  'need': { de: 'brauchen', gender: '', type: 'verb' },
+  'eat': { de: 'essen', gender: '', type: 'verb' },
+  'drink': { de: 'trinken', gender: '', type: 'verb' },
+  'buy': { de: 'kaufen', gender: '', type: 'verb' },
+  'read': { de: 'lesen', gender: '', type: 'verb' },
+  'see': { de: 'sehen', gender: '', type: 'verb' },
+  'go': { de: 'gehen', gender: '', type: 'verb' },
+  'like': { de: 'mögen', gender: '', type: 'verb' },
+  'look for': { de: 'suchen', gender: '', type: 'verb' },
+  'have': { de: 'haben', gender: '', type: 'verb' },
+  'is': { de: 'ist', gender: '', type: 'verb' },
+  'am': { de: 'bin', gender: '', type: 'verb' },
+  'are': { de: 'sind', gender: '', type: 'verb' },
+  'want': { de: 'wollen', gender: '', type: 'verb' },
+  'like (to)': { de: 'gern', gender: '', type: 'adverb' },
+
+  // Phrases
+  'i need': { de: 'Ich brauche', gender: '', type: 'phrase' },
+  'i have': { de: 'Ich habe', gender: '', type: 'phrase' },
+  'i eat': { de: 'Ich esse', gender: '', type: 'phrase' },
+  'i drink': { de: 'Ich trinke', gender: '', type: 'phrase' },
+  'i buy': { de: 'Ich kaufe', gender: '', type: 'phrase' },
+  'i read': { de: 'Ich lese', gender: '', type: 'phrase' },
+  'i see': { de: 'Ich sehe', gender: '', type: 'phrase' },
+  'i go': { de: 'Ich gehe', gender: '', type: 'phrase' },
+  'i am going': { de: 'Ich gehe', gender: '', type: 'phrase' },
+  'i went': { de: 'Ich war', gender: '', type: 'phrase' },
+  'i will go': { de: 'Ich werde gehen', gender: '', type: 'phrase' },
+  'that is': { de: 'Das ist', gender: '', type: 'phrase' },
+  'he has': { de: 'Er hat', gender: '', type: 'phrase' },
+  'she reads': { de: 'Sie liest', gender: '', type: 'phrase' },
+  'she sees': { de: 'Sie sieht', gender: '', type: 'phrase' },
+  'we buy': { de: 'Wir kaufen', gender: '', type: 'phrase' },
+  'we see': { de: 'Wir sehen', gender: '', type: 'phrase' },
+  'he likes': { de: 'Er mag', gender: '', type: 'phrase' },
+  'i am going to the doctor': { de: 'Ich gehe zum Arzt', gender: '', type: 'phrase' },
+  'i went to the doctor': { de: 'Ich war beim Arzt', gender: '', type: 'phrase' },
+  'i will go to the doctor': { de: 'Ich werde zum Arzt gehen', gender: '', type: 'phrase' },
+  'i had been to the doctor': { de: 'Ich war schon beim Arzt gewesen', gender: '', type: 'phrase' },
+  'where is': { de: 'Wo ist', gender: '', type: 'phrase' },
+  'i would like': { de: 'Ich möchte', gender: '', type: 'phrase' },
+  'how much': { de: 'Wie viel', gender: '', type: 'phrase' },
+  'how many': { de: 'Wie viele', gender: '', type: 'phrase' },
+  'i do not understand': { de: 'Ich verstehe nicht', gender: '', type: 'phrase' },
+  'can you help me': { de: 'Können Sie mir helfen', gender: '', type: 'phrase' },
+  'i am looking for': { de: 'Ich suche', gender: '', type: 'phrase' },
+  'i am lost': { de: 'Ich bin verloren', gender: '', type: 'phrase' },
+  'train station': { de: 'Bahnhof', gender: 'der', type: 'noun' },
+  'bus': { de: 'Bus', gender: 'der', type: 'noun' },
+  'ticket': { de: 'Ticket', gender: 'das', type: 'noun' },
+  'hotel': { de: 'Hotel', gender: 'das', type: 'noun' },
+  'restaurant': { de: 'Restaurant', gender: 'das', type: 'noun' },
+  'airport': { de: 'Flughafen', gender: 'der', type: 'noun' },
+  'street': { de: 'Straße', gender: 'die', type: 'noun' },
+  'city': { de: 'Stadt', gender: 'die', type: 'noun' },
+  'country': { de: 'Land', gender: 'das', type: 'noun' },
+  'room': { de: 'Zimmer', gender: 'das', type: 'noun' },
+  'bed': { de: 'Bett', gender: 'das', type: 'noun' },
+  'door': { de: 'Tür', gender: 'die', type: 'noun' },
+  'window': { de: 'Fenster', gender: 'das', type: 'noun' },
+  'food': { de: 'Essen', gender: 'das', type: 'noun' },
+  'menu': { de: 'Speisekarte', gender: 'die', type: 'noun' },
+  'water (drink)': { de: 'Wasser', gender: 'das', type: 'noun' },
+  'wine': { de: 'Wein', gender: 'der', type: 'noun' },
+  'cheese': { de: 'Käse', gender: 'der', type: 'noun' },
+  'fruit': { de: 'Obst', gender: 'das', type: 'noun' },
+  'vegetable': { de: 'Gemüse', gender: 'das', type: 'noun' },
+  'money': { de: 'Geld', gender: 'das', type: 'noun' },
+  'time': { de: 'Zeit', gender: 'die', type: 'noun' },
+  'today': { de: 'heute', gender: '', type: 'adverb' },
+  'tomorrow': { de: 'morgen', gender: '', type: 'adverb' },
+  'yesterday': { de: 'gestern', gender: '', type: 'adverb' },
+  'now': { de: 'jetzt', gender: '', type: 'adverb' },
+  'here': { de: 'hier', gender: '', type: 'adverb' },
+  'there': { de: 'da', gender: '', type: 'adverb' },
+  'left': { de: 'links', gender: '', type: 'adverb' },
+  'right': { de: 'rechts', gender: '', type: 'adverb' },
+  'straight': { de: 'geradeaus', gender: '', type: 'adverb' },
+  'straight (just/now)': { de: 'gerade', gender: '', type: 'adverb' },
+  'man': { de: 'Mann', gender: 'der', type: 'noun' },
+  'woman': { de: 'Frau', gender: 'die', type: 'noun' },
+  'child': { de: 'Kind', gender: 'das', type: 'noun' },
+  'friend': { de: 'Freund', gender: 'der', type: 'noun' },
+  'family': { de: 'Familie', gender: 'die', type: 'noun' },
+  'father': { de: 'Vater', gender: 'der', type: 'noun' },
+  'mother': { de: 'Mutter', gender: 'die', type: 'noun' },
+  'son': { de: 'Sohn', gender: 'der', type: 'noun' },
+  'daughter': { de: 'Tochter', gender: 'die', type: 'noun' },
+  'work': { de: 'Arbeit', gender: 'die', type: 'noun' },
+  'office': { de: 'Büro', gender: 'das', type: 'noun' },
+  'phone': { de: 'Telefon', gender: 'das', type: 'noun' },
+  'email': { de: 'E-Mail', gender: 'die', type: 'noun' },
+  'meeting': { de: 'Meeting', gender: 'das', type: 'noun' },
+  'computer (device)': { de: 'Computer', gender: 'der', type: 'noun' },
+  'key (object)': { de: 'Schlüssel', gender: 'der', type: 'noun' },
+  'weather': { de: 'Wetter', gender: 'das', type: 'noun' },
+  'sun': { de: 'Sonne', gender: 'die', type: 'noun' },
+  'rain': { de: 'Regen', gender: 'der', type: 'noun' },
+  'cold': { de: 'kalt', gender: '', type: 'adjective' },
+  'hot': { de: 'heiß', gender: '', type: 'adjective' },
+  'big': { de: 'groß', gender: '', type: 'adjective' },
+  'small': { de: 'klein', gender: '', type: 'adjective' },
+  'good': { de: 'gut', gender: '', type: 'adjective' },
+  'bad': { de: 'schlecht', gender: '', type: 'adjective' },
+  'new': { de: 'neu', gender: '', type: 'adjective' },
+  'old': { de: 'alt', gender: '', type: 'adjective' },
+  'beautiful': { de: 'schön', gender: '', type: 'adjective' },
+  'expensive': { de: 'teuer', gender: '', type: 'adjective' },
+  'cheap': { de: 'billig', gender: '', type: 'adjective' },
+};
+
+// Build reverse lookup: German word → { de, gender, type, englishKey }
+const germanToEnglish = {};
+for (const [engKey, entry] of Object.entries(localDict)) {
+  if (entry.de) {
+    // Normalize the German word (lowercase, strip articles for lookup)
+    const deNorm = entry.de.toLowerCase().replace(/^(der|die|das|den|dem|des)\s+/, '');
+    // Store the base form (strip common article prefixes)
+    germanToEnglish[deNorm] = { ...entry, englishKey: engKey };
+    // Also store with articles for partial matching
+    ['der', 'die', 'das'].forEach(art => {
+      const prefixed = `${art} ${deNorm}`;
+      if (!germanToEnglish[prefixed]) {
+        germanToEnglish[prefixed] = { ...entry, englishKey: engKey };
+      }
+    });
+  }
+}
+
+function lookupGermanInDict(germanWord) {
+  const lower = germanWord.toLowerCase().replace(/[^a-zäöüß\s]/g, '');
+  if (!lower) return null;
+
+  // Exact match
+  if (germanToEnglish[lower]) return germanToEnglish[lower];
+
+  // Partial match: check if the word is contained in any dictionary entry
+  for (const [key, val] of Object.entries(germanToEnglish)) {
+    if (key.includes(lower) || lower.includes(key)) {
+      return val;
+    }
+  }
+
+  return null;
+}
+
+function getGermanGender(word) {
+  const entry = lookupGermanInDict(word);
+  return entry ? entry.gender : '';
+}
+
+function getGermanType(word) {
+  const entry = lookupGermanInDict(word);
+  return entry ? entry.type : 'unknown';
+}
+
+// ============================================================
+// TRANSLATION ENGINE
+// ============================================================
+async function translateToGerman(text) {
+  text = text.trim();
+
+  // Try Google Translate for full sentence translation (free, no key needed)
+  try {
+    const response = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=${encodeURIComponent(text)}`);
+    if (response.ok) {
+      const data = await response.json();
+      const translated = data[0][0][0];
+      return { de: translated, gender: '', source: 'google' };
+    }
+  } catch (e) {
+    console.warn('Google Translate failed:', e);
+  }
+
+  // Fallback: try exact match in local dictionary
+  const exact = localDict[text.toLowerCase()];
+  if (exact) {
+    return { de: exact.de, gender: exact.gender, source: 'local' };
+  }
+
+  return { de: text, gender: '', source: 'unknown' };
+}
+
+// ============================================================
+// PHONETIC PRONUNCIATION (approximate)
+// ============================================================
+function toPhonetic(germanWord) {
+  // Very rough approximation - not perfect but helpful
+  const w = germanWord.toLowerCase();
+  let phonetic = w;
+
+  // Common German sound mappings
+  phonetic = phonetic.replace(/sch/g, 'sh');
+  phonetic = phonetic.replace(/ch/g, 'kh');
+  phonetic = phonetic.replace(/ß/g, 'ss');
+  phonetic = phonetic.replace(/ä/g, 'ae');
+  phonetic = phonetic.replace(/ö/g, 'oe');
+  phonetic = phonetic.replace(/ü/g, 'ue');
+  phonetic = phonetic.replace(/eu/g, 'oy');
+  phonetic = phonetic.replace(/ei/g, 'eye');
+  phonetic = phonetic.replace(/ie/g, 'ee');
+  phonetic = phonetic.replace(/v/g, 'f');
+  phonetic = phonetic.replace(/z/g, 'ts');
+  phonetic = phonetic.replace(/j/g, 'y');
+  phonetic = phonetic.replace(/w/g, 'v');
+  phonetic = phonetic.replace(/th/g, 't');
+  phonetic = phonetic.replace(/ph/g, 'f');
+  phonetic = phonetic.replace(/q/g, 'k');
+  phonetic = phonetic.replace(/x/g, 'ks');
+  phonetic = phonetic.replace(/ck/g, 'k');
+  phonetic = phonetic.replace(/tsch/g, 'ch');
+
+  // Add spaces between syllables (very rough)
+  const vowels = 'aeiouöäü';
+  let result = '';
+  for (let i = 0; i < phonetic.length; i++) {
+    result += phonetic[i];
+    if (vowels.includes(phonetic[i]) && i > 0 && i < phonetic.length - 1) {
+      const next = phonetic[i + 1];
+      if (next && !vowels.includes(next) && next !== 'h') {
+        // Add hyphen after vowel-consonant transition (rough)
+      }
+    }
+  }
+
+  return phonetic;
+}
+
+// ============================================================
+// SPEECH SYNTHESIS (Text-to-Speech)
+// ============================================================
+function speakGerman(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'de-DE';
+  const speed = parseFloat(document.getElementById('setting-speed').value) || 0.9;
+  utterance.rate = speed;
+
+  // Try to find a German voice
+  const voices = window.speechSynthesis.getVoices();
+  const germanVoice = voices.find(v => v.lang.startsWith('de'));
+  if (germanVoice) {
+    utterance.voice = germanVoice;
+  }
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function speakEnglish(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  window.speechSynthesis.speak(utterance);
+}
+
+// Load voices
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+  };
+}
+
+// ============================================================
+// SPEECH RECOGNITION (Speech-to-Text)
+// ============================================================
+let recognition = null;
+let isRecording = false;
+
+function updateListenStatus(message, type) {
+  const statusEl = document.getElementById('listen-status');
+  statusEl.textContent = message;
+  statusEl.className = 'listen-status' + (type ? ' ' + type : '');
+}
+
+function resetListenButton() {
+  document.getElementById('listen-btn').textContent = '🎤 Start Listening';
+  document.getElementById('listen-btn').classList.remove('recording');
+}
+
+// ============================================================
+// TRANSLATION PROCESSOR
+// ============================================================
+async function processTranslation(englishText) {
+  const result = await translateToGerman(englishText);
+  displayTranslation(englishText, result);
+
+  // Save to history
+  await dbAdd('history', {
+    english: englishText,
+    german: result.de,
+    gender: result.gender,
+    timestamp: Date.now(),
+    source: result.source
+  });
+
+  // Extract and save vocabulary
+  await extractAndSaveVocab(englishText, result);
+
+  // Auto-speak if enabled
+  if (document.getElementById('setting-auto-speak').checked) {
+    speakGerman(result.de);
+  }
+
+  // Refresh history display
+  refreshHistory();
+}
+
+async function extractAndSaveVocab(englishText, germanResult) {
+  const englishWords = englishText.toLowerCase().split(/\s+/);
+  const vocab = await dbGetAll('vocabulary');
+
+  // Extract words from the English input
+  for (const word of englishWords) {
+    const clean = word.replace(/[^a-z\s]/g, '');
+    if (clean.length < 2) continue;
+
+    const existing = vocab.find(v => v.english.toLowerCase() === clean);
+    if (existing) {
+      existing.frequency = (existing.frequency || 0) + 1;
+      existing.lastSeen = Date.now();
+    } else if (localDict[clean]) {
+      await dbAdd('vocabulary', {
+        english: clean,
+        german: localDict[clean].de,
+        gender: localDict[clean].gender,
+        subject: 'general',
+        frequency: 1,
+        lastSeen: Date.now(),
+        added: Date.now()
+      });
+    }
+  }
+
+  // Also extract words from the German translation to catch German-specific vocabulary
+  if (germanResult.de) {
+    const englishWords = englishText.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z\s]/g, ''));
+    const germanWords = germanResult.de.toLowerCase().split(/\s+/);
+
+    // Build a mapping: for each German word, try to find its English counterpart
+    // Strategy: try exact dictionary match first, then use positional/contextual matching
+    for (const gWord of germanWords) {
+      const clean = gWord.replace(/[^a-zäöüß\s]/g, '');
+      if (clean.length < 2 || clean === 'der' || clean === 'die' || clean === 'das' ||
+          clean === 'den' || clean === 'dem' || clean === 'des' ||
+          clean === 'ein' || clean === 'eine' || clean === 'einen' ||
+          clean === 'mir' || clean === 'dir' ||
+          clean === 'ich' || clean === 'du' || clean === 'er' || clean === 'sie' ||
+          clean === 'es' || clean === 'wir' || clean === 'ihr' || clean === 'und' ||
+          clean === 'oder' || clean === 'aber' || clean === 'für' || clean === 'mit' ||
+          clean === 'auf' || clean === 'von' || clean === 'zu' || clean === 'bei' ||
+          clean === 'nach' || clean === 'vor' || clean === 'an' || clean === 'in' ||
+          clean === 'im' || clean === 'am' || clean === 'ist' || clean === 'war' ||
+          clean === 'hat' || clean === 'hatte' || clean === 'sein' ||
+          clean === 'nicht' || clean === 'nein' || clean === 'ja' ||
+          clean === 'bitte' || clean === 'danke' || clean === 'entschuldigung') {
+        continue;
+      }
+
+      const dictEntry = lookupGermanInDict(clean);
+
+      const existing = vocab.find(v => v.german && v.german.toLowerCase() === clean);
+      if (!existing) {
+        // Try to find the English equivalent:
+        // 1. From dictionary (has englishKey)
+        // 2. From the original English sentence (positional/contextual match)
+        let englishWord = dictEntry ? dictEntry.englishKey : '';
+
+        if (!englishWord) {
+          // Find the closest English word by trying each English word
+          // and checking if the German translation of that English word
+          // contains or matches the German word we're looking at
+          for (const eWord of englishWords) {
+            if (eWord.length < 2) continue;
+            const dictMapping = localDict[eWord];
+            if (dictMapping && dictMapping.de) {
+              const deWord = dictMapping.de.toLowerCase();
+              // If the German equivalent of this English word matches or contains
+              // our German word, use this English word
+              if (deWord === clean || deWord.includes(clean) || clean.includes(deWord)) {
+                englishWord = eWord;
+                break;
+              }
+            }
+          }
+        }
+
+        if (englishWord) {
+          await dbAdd('vocabulary', {
+            english: englishWord,
+            german: clean,
+            gender: dictEntry ? dictEntry.gender : '',
+            subject: 'general',
+            frequency: 1,
+            lastSeen: Date.now(),
+            added: Date.now()
+          });
+        }
+      }
+    }
+  }
+}
+
+function displayTranslation(english, result) {
+  const container = document.getElementById('translation-container');
+  const showPhonetic = document.getElementById('setting-phonetic').checked;
+
+  let html = `<div class="translation-result">
+    <div class="english">English: ${english}</div>
+    <div class="german">German: ${result.de}</div>`;
+
+  if (result.gender && result.gender !== '') {
+    html += `<div class="gender gender-${result.gender}" style="display:inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin: 5px 0;">${result.gender}</div>`;
+  }
+
+  if (showPhonetic && result.de) {
+    const phonetic = toPhonetic(result.de);
+    html += `<div class="phonetic">Pronunciation: ${phonetic}</div>`;
+  }
+
+  html += `<button class="speak-btn" onclick="speakGerman('${result.de.replace(/'/g, "\\'")}')">🔊 Speak German</button>
+           <button class="speak-btn" onclick="speakEnglish('${english.replace(/'/g, "\\'")}')" style="background: var(--accent); margin-left: 5px;">🔊 Speak English</button>
+           </div>`;
+
+  container.innerHTML = html;
+}
+
+// ============================================================
+// LISTEN MODE
+// ============================================================
+function setupListenMode() {
+  const btn = document.getElementById('listen-btn');
+  let activeSession = null;
+
+  // Check if SpeechRecognition is supported
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supported = !!SpeechRecognition;
+
+  btn.addEventListener('click', () => {
+    if (!supported) {
+      updateListenStatus('Speech recognition not supported in this browser. Try Chrome.', 'error');
+      return;
+    }
+
+    if (isRecording) {
+      // Stop the current session
+      if (activeSession) {
+        activeSession.stop();
+        activeSession = null;
+      }
+    } else {
+      try {
+        activeSession = new SpeechRecognition();
+        activeSession.lang = 'en-US';
+        activeSession.continuous = true;
+        activeSession.interimResults = true;
+
+        activeSession.onstart = () => {
+          isRecording = true;
+          updateListenStatus('Listening... Speak in English.', 'listening');
+          document.getElementById('listen-btn').textContent = '⏹ Stop';
+          document.getElementById('listen-btn').classList.add('recording');
+        };
+
+        activeSession.onresult = async (event) => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              transcript += event.results[i][0].transcript;
+            }
+          }
+          if (transcript.trim()) {
+            await processTranslation(transcript.trim());
+          }
+        };
+
+        activeSession.onerror = (event) => {
+          isRecording = false;
+          updateListenStatus(`Error: ${event.error}. Try again.`, 'error');
+          resetListenButton();
+        };
+
+        activeSession.onend = () => {
+          isRecording = false;
+          resetListenButton();
+          // Auto-restart in continuous mode (session may end due to silence)
+          try {
+            activeSession.start();
+          } catch(e) { /* ignore */ }
+        };
+
+        activeSession.start();
+      } catch (e) {
+        updateListenStatus('Could not start speech recognition. Try refreshing.', 'error');
+      }
+    }
+  });
+
+  refreshHistory();
+}
+
+async function refreshHistory() {
+  const history = await dbGetAll('history');
+  const historySection = document.getElementById('history-section');
+  const historyList = document.getElementById('history-list');
+
+  if (history.length === 0) {
+    historySection.style.display = 'none';
+    return;
+  }
+
+  historySection.style.display = 'block';
+  const recent = history.slice(-10).reverse();
+
+  historyList.innerHTML = recent.map(h => `
+    <div class="history-item">
+      <div class="en">${h.english}</div>
+      <div class="de">${h.german}</div>
+      ${h.gender ? `<span class="gender gender-${h.gender}" style="display:inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.75em; margin-left: 8px;">${h.gender}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// VOCABULARY MODULE
+// ============================================================
+// Classify a German word as noun, verb, adjective, adverb, or phrase
+function classifyGermanWord(word) {
+  const lower = word.toLowerCase();
+
+  // Check local dictionary via reverse lookup
+  const entry = lookupGermanInDict(lower);
+  if (entry && entry.type && entry.type !== 'greeting') {
+    return entry.type;
+  }
+
+  // Heuristics for German word types (fallback for words not in dictionary)
+  const commonVerbs = ['brauchen', 'essen', 'trinken', 'kaufen', 'lesen', 'sehen',
+    'gehen', 'mögen', 'suchen', 'haben', 'ist', 'bin', 'sind', 'wollen',
+    'wird', 'musste', 'konnte', 'wollte', 'sollte', 'darf', 'mochte'];
+
+  if (commonVerbs.includes(lower)) return 'verb';
+
+  const commonAdj = ['kalt', 'heiß', 'groß', 'klein', 'gut', 'schlecht', 'neu',
+    'alt', 'schön', 'teuer', 'billig', 'schnell', 'langsam', 'vielleicht'];
+  if (commonAdj.includes(lower)) return 'adjective';
+
+  const commonAdv = ['heute', 'morgen', 'gestern', 'jetzt', 'hier', 'da',
+    'links', 'rechts', 'geradeaus', 'gern'];
+  if (commonAdv.includes(lower)) return 'adverb';
+
+  // Default: assume noun (most vocabulary words are nouns)
+  return 'noun';
+}
+
+// Get case forms for a German noun (gender + lemma)
+function getCaseForms(germanWord, storedGender) {
+  if (!germanWord) return null;
+
+  const lower = germanWord.toLowerCase();
+
+  // If no stored gender, try to look it up in dictionary
+  let gender = storedGender || getGermanGender(lower);
+  if (!gender) return null;
+
+  const isDefinite = /^der|die|das|den|dem|des$/.test(lower);
+
+  // If the word already has an article, strip it
+  let lemma = lower;
+  if (isDefinite) {
+    lemma = lower.replace(/^(der|die|das|den|dem|des)\s+/, '');
+  }
+
+  // Normalize gender (den → der)
+  if (gender === 'den') gender = 'der';
+
+  if (gender === 'der') {
+    return {
+      nominative: `der ${lemma}`,
+      accusative: `den ${lemma}`,
+      dative: `dem ${lemma}`,
+      genitive: `des ${lemma}`
+    };
+  } else if (gender === 'die') {
+    return {
+      nominative: `die ${lemma}`,
+      accusative: `die ${lemma}`,
+      dative: `der ${lemma}`,
+      genitive: `der ${lemma}`
+    };
+  } else if (gender === 'das') {
+    return {
+      nominative: `das ${lemma}`,
+      accusative: `das ${lemma}`,
+      dative: `das ${lemma}`,
+      genitive: `des ${lemma}`
+    };
+  }
+
+  return null;
+}
+
+async function loadVocabulary() {
+  const vocab = await dbGetAll('vocabulary');
+  const wordList = document.getElementById('word-list');
+  const statsEl = document.getElementById('vocab-stats');
+
+  // Stats
+  const totalWords = vocab.length;
+  const nouns = vocab.filter(v => classifyGermanWord(v.german) === 'noun');
+  const withGender = nouns.filter(v => v.gender).length;
+  const subjects = [...new Set(vocab.map(v => v.subject).filter(Boolean))];
+
+  statsEl.innerHTML = `
+    <div class="stat-card"><div class="number">${totalWords}</div><div class="label">Words</div></div>
+    <div class="stat-card"><div class="number">${nouns.length}</div><div class="label">Nouns</div></div>
+    <div class="stat-card"><div class="number">${withGender}</div><div class="label">With Gender</div></div>
+    <div class="stat-card"><div class="number">${subjects.length}</div><div class="label">Subjects</div></div>
+  `;
+
+  if (vocab.length === 0) {
+    wordList.innerHTML = '<p style="color: var(--muted-foreground); padding: 20px; text-align: center;">No words yet. Use Listen mode to build your vocabulary, or add words manually.</p>';
+    return;
+  }
+
+  // Sort by frequency (highest first)
+  const sorted = [...vocab].sort((a, b) => (b.frequency || 0) - (a.frequency || 0));
+
+  wordList.innerHTML = sorted.map(w => {
+    const type = classifyGermanWord(w.german);
+    const isNoun = type === 'noun';
+    const caseForms = isNoun ? getCaseForms(w.german, w.gender) : null;
+
+    // Build case info HTML
+    let caseHtml = '';
+    if (isNoun && caseForms) {
+      const cases = [];
+      if (caseForms.nominative) cases.push(`<span title="Nominative">${caseForms.nominative}</span>`);
+      if (caseForms.accusative && caseForms.accusative !== caseForms.nominative) cases.push(`<span title="Accusative">${caseForms.accusative}</span>`);
+      if (caseForms.dative && caseForms.dative !== caseForms.nominative) cases.push(`<span title="Dative">${caseForms.dative}</span>`);
+      if (cases.length > 0) {
+        caseHtml = `<div style="font-size: 0.75em; color: var(--muted-foreground); margin-top: 3px;">Cases: ${cases.join('  ')}</div>`;
+      }
+    }
+
+    // Type badge
+    let typeBadge = '';
+    if (type === 'verb') typeBadge = `<span style="color: #e67e22; font-size: 0.7em; margin-left: 5px;">[verb]</span>`;
+    else if (type === 'adjective') typeBadge = `<span style="color: #9b59b6; font-size: 0.7em; margin-left: 5px;">[adj]</span>`;
+    else if (type === 'adverb') typeBadge = `<span style="color: #1abc9c; font-size: 0.7em; margin-left: 5px;">[adv]</span>`;
+    else if (type === 'phrase') typeBadge = `<span style="color: #7f8c8d; font-size: 0.7em; margin-left: 5px;">[phrase]</span>`;
+
+    // Gender badge — only for nouns
+    let genderBadge = '';
+    if (isNoun && w.gender) {
+      genderBadge = `<span class="gender gender-${w.gender}">${w.gender}</span>`;
+    } else if (isNoun && !w.gender) {
+      genderBadge = `<span style="color: #e67e22; font-size: 0.75em;">? (unknown)</span>`;
+    }
+
+    return `
+    <div class="word-item" data-id="${w.id}">
+      <div>
+        ${genderBadge}
+        <strong>${w.english}</strong>
+        <span style="color: var(--accent); margin-left: 8px;">→ ${w.german}</span>
+        ${typeBadge}
+        <span class="freq">(${w.frequency || 0}x)</span>
+        ${w.subject ? `<span style="color: var(--muted-foreground); font-size: 0.75em; margin-left: 5px;">[${w.subject}]</span>` : ''}
+        ${caseHtml}
+      </div>
+      <div class="actions">
+        <button onclick="speakGerman('${(w.german || '').replace(/'/g, "\\'")}')" title="Hear German">🔊</button>
+        <button onclick="editWord(${w.id})" title="Edit">✏️</button>
+        <button onclick="deleteWord(${w.id})" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function addWord() {
+  const input = document.getElementById('new-word');
+  const gender = document.getElementById('new-gender').value;
+  const subject = document.getElementById('new-subject').value;
+
+  const english = input.value.trim();
+  if (!english) return;
+
+  // Check local dictionary first
+  const dictEntry = localDict[english.toLowerCase()];
+
+  await dbAdd('vocabulary', {
+    english: english,
+    german: dictEntry ? dictEntry.de : english,
+    gender: gender || (dictEntry ? dictEntry.gender : ''),
+    subject: subject === 'custom' ? 'custom' : subject,
+    frequency: 1,
+    lastSeen: Date.now(),
+    added: Date.now()
+  });
+
+  input.value = '';
+  document.getElementById('new-gender').value = '';
+  loadVocabulary();
+}
+
+async function deleteWord(id) {
+  const tx = db.transaction('vocabulary', 'readwrite');
+  tx.objectStore('vocabulary').delete(id);
+  tx.oncomplete = () => loadVocabulary();
+}
+
+async function editWord(id) {
+  const vocab = await dbGetAll('vocabulary');
+  const word = vocab.find(v => v.id === id);
+  if (!word) return;
+
+  const newGender = prompt(`Edit gender for "${word.english}" (${word.german}). Current: ${word.gender || 'none'}\nType der/die/das or leave blank:`, word.gender);
+  if (newGender !== null) {
+    const tx = db.transaction('vocabulary', 'readwrite');
+    const updated = { ...word, gender: ['der', 'die', 'das'].includes(newGender) ? newGender : '' };
+    tx.objectStore('vocabulary').put(updated);
+    tx.oncomplete = () => loadVocabulary();
+  }
+}
+
+function setupVocabModule() {
+  document.getElementById('add-word-btn').addEventListener('click', addWord);
+  document.getElementById('new-word').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addWord();
+  });
+  loadVocabulary();
+}
+
+// ============================================================
+// QUIZ MODULE
+// ============================================================
+let currentQuizWord = null;
+let quizCorrect = 0;
+let quizTotal = 0;
+
+async function startQuiz() {
+  const vocab = await dbGetAll('vocabulary');
+  const withGender = vocab.filter(v => v.gender);
+
+  if (withGender.length === 0) {
+    document.getElementById('quiz-area').innerHTML = '<p style="text-align: center; padding: 20px;">No words with gender yet. Add words in Vocabulary mode first.</p>';
+    return;
+  }
+
+  // Pick a word (weighted by frequency)
+  const weighted = [];
+  for (const w of withGender) {
+    const freq = w.frequency || 1;
+    for (let i = 0; i < Math.min(freq, 10); i++) {
+      weighted.push(w);
+    }
+  }
+  currentQuizWord = weighted[Math.floor(Math.random() * weighted.length)];
+  quizTotal++;
+
+  const quizArea = document.getElementById('quiz-area');
+
+  // Random quiz type: 0 = pick article, 1 = translate
+  const quizType = Math.random() > 0.5 ? 'article' : 'translate';
+
+  if (quizType === 'article') {
+    const options = ['der', 'die', 'das'];
+    // Shuffle
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    quizArea.innerHTML = `
+      <div class="quiz-area">
+        <div class="quiz-question">Choose the correct article for: <em>${currentQuizWord.english}</em> (${currentQuizWord.german})</div>
+        <div class="quiz-options">
+          ${options.map(o => `<button class="quiz-option" data-answer="${o}">${o}</button>`).join('')}
+        </div>
+        <div class="quiz-score">Score: ${quizCorrect}/${quizTotal}</div>
+      </div>
+    `;
+
+    quizArea.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => handleQuizAnswer(btn, btn.dataset.answer));
+    });
+  } else {
+    quizArea.innerHTML = `
+      <div class="quiz-area">
+        <div class="quiz-question">Translate: <em>${currentQuizWord.german}</em> (${currentQuizWord.gender || ''})</div>
+        <input type="text" id="quiz-answer-input" placeholder="Type the English..." style="padding: 10px; width: 100%; border: 1px solid var(--border); border-radius: 6px; font-size: 1em; margin-bottom: 10px;">
+        <button class="start-quiz-btn" id="quiz-submit-btn">Check Answer</button>
+        <div class="quiz-score">Score: ${quizCorrect}/${quizTotal}</div>
+      </div>
+    `;
+
+    document.getElementById('quiz-submit-btn').addEventListener('click', checkTranslateAnswer);
+    document.getElementById('quiz-answer-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkTranslateAnswer();
+    });
+  }
+}
+
+function handleQuizAnswer(btn, answer) {
+  const correct = answer === currentQuizWord.gender;
+
+  if (correct) {
+    btn.classList.add('correct');
+    quizCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct answer
+    document.querySelectorAll('.quiz-option').forEach(b => {
+      if (b.dataset.answer === currentQuizWord.gender) {
+        b.classList.add('correct');
+      }
+    });
+  }
+
+  quizTotal++;
+
+  // Update score
+  const scoreEl = document.querySelector('.quiz-score');
+  if (scoreEl) scoreEl.textContent = `Score: ${quizCorrect}/${quizTotal}`;
+
+  // Next question after delay
+  setTimeout(() => {
+    document.getElementById('quiz-area').querySelector('.start-quiz-btn')?.remove();
+    startQuiz();
+  }, 1500);
+}
+
+async function checkTranslateAnswer() {
+  const input = document.getElementById('quiz-answer-input');
+  const answer = input.value.trim().toLowerCase();
+  const english = currentQuizWord.english.toLowerCase();
+
+  const correct = answer === english || english.includes(answer) || answer.includes(english);
+
+  if (correct) {
+    quizCorrect++;
+  } else {
+    // Show correct answer
+    const quizArea = document.getElementById('quiz-area');
+    const qQuestion = quizArea.querySelector('.quiz-question');
+    qQuestion.innerHTML += `<br><span style="color: var(--success);">Answer: ${currentQuizWord.english}</span>`;
+  }
+
+  quizTotal++;
+
+  setTimeout(() => {
+    startQuiz();
+  }, 2000);
+}
+
+function setupQuizModule() {
+  document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+}
+
+// ============================================================
+// SETTINGS MODULE
+// ============================================================
+function setupSettings() {
+  document.getElementById('setting-speed').addEventListener('input', (e) => {
+    document.getElementById('speed-value').textContent = e.target.value + 'x';
+  });
+
+  document.getElementById('export-btn').addEventListener('click', exportData);
+  document.getElementById('import-btn').addEventListener('click', importData);
+  document.getElementById('clear-data-btn').addEventListener('click', clearAllData);
+}
+
+async function exportData() {
+  const vocab = await dbGetAll('vocabulary');
+  const history = await dbGetAll('history');
+  const data = { vocabulary: vocab, history: history, exported: Date.now() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `lerngerman-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    try {
+      const data = JSON.parse(text);
+      if (data.vocabulary) {
+        for (const w of data.vocabulary) {
+          await dbAdd('vocabulary', w);
+        }
+      }
+      if (data.history) {
+        for (const h of data.history) {
+          await dbAdd('history', h);
+        }
+      }
+      alert('Data imported successfully!');
+      loadVocabulary();
+      refreshHistory();
+    } catch (err) {
+      alert('Error importing data: ' + err.message);
+    }
+  };
+  input.click();
+}
+
+async function clearAllData() {
+  if (confirm('Clear all vocabulary and history? This cannot be undone.')) {
+    await dbClear('vocabulary');
+    await dbClear('history');
+    loadVocabulary();
+    refreshHistory();
+  }
+}
+
+// ============================================================
+// MODE SWITCHING
+// ============================================================
+function setupModeSwitching() {
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`panel-${mode}`).classList.add('active');
+
+      if (mode === 'vocab') loadVocabulary();
+      if (mode === 'quiz') {
+        document.getElementById('quiz-area').innerHTML = '<button class="start-quiz-btn" id="start-quiz-btn">Start Quiz</button>';
+        document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+      }
+    });
+  });
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+async function init() {
+  await openDB();
+  setupModeSwitching();
+  setupListenMode();
+  setupVocabModule();
+  setupQuizModule();
+  setupSettings();
+}
+
+init();
+</script>
+
+</body>
+</html>
