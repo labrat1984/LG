@@ -417,6 +417,15 @@
   <button class="mode-btn" data-mode="settings">⚙️ Settings</button>
 </div>
 
+<!-- Tap-to-unlock audio (iPhone Safari restriction) -->
+<div id="audio-unlock" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer;">
+  <div style="background:white;padding:30px 40px;border-radius:12px;text-align:center;font-size:1.1em;">
+    <div style="font-size:2em;margin-bottom:10px;">🔇</div>
+    <div style="font-weight:600;margin-bottom:5px;">Tap anywhere to enable audio</div>
+    <div style="color:#555;font-size:0.85em;">Required by iPhone Safari</div>
+  </div>
+</div>
+
 <!-- Listen Panel -->
 <div class="panel active" id="panel-listen">
   <div class="listen-status" id="listen-status">
@@ -1576,6 +1585,20 @@ async function init() {
   setupVocabModule();
   setupQuizModule();
   setupSettings();
+
+  // Unlock audio on first tap (iPhone Safari restriction)
+  const unlock = document.getElementById('audio-unlock');
+  if (unlock) {
+    unlock.addEventListener('click', () => {
+      unlock.style.display = 'none';
+      // Try to play a silent utterance to fully unlock audio
+      if (window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance('');
+        u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+      }
+    }, { once: true });
+  }
 }
 
 init();
